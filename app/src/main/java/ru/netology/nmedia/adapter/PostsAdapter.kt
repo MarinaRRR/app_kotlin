@@ -39,7 +39,7 @@ class PostViewHolder(
             author.text = post.author
             published.text = post.published
             content.text = post.content
-            likeCount.text = post.likes.toString()
+            likeCount?.text = toKString(post.likes)
             shareCount?.text = toKString(post.share)
             viewCount?.text = toKString(post.view)
             like.setImageResource(
