@@ -7,6 +7,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import ru.netology.nmedia.R
+import ru.netology.nmedia.adapter.PostsAdapter
 import ru.netology.nmedia.databinding.ActivityMainBinding
 import ru.netology.nmedia.viewmodel.PostViewModel
 import kotlin.getValue
@@ -26,27 +27,14 @@ class MainActivity : AppCompatActivity() {
         }
 
         val viewModel: PostViewModel by viewModels()
-        viewModel.data.observe(this) { post ->
-            with(binding) {
-                avatar.setImageResource(R.drawable.ic_netology_48dp)
-                author.text = post.author
-                published.text = post.published
-                content.text = post.content
-                likeCount.text = toKString(post.likes)
-                shareCount?.text = toKString(post.share)
-                viewCount?.text = toKString(post.view)
-                like.setImageResource(
-                    if (post.likedByMe) R.drawable.ic_liked_24 else R.drawable.ic_like_24
-                )
-            }
-        }
-
-        binding.like.setOnClickListener {
-            viewModel.like()
-        }
-
-        binding.share.setOnClickListener {
-            viewModel.share()
+        val adapter = PostsAdapter({
+            viewModel.likeById(it.id)
+        },{
+            viewModel.shareById(it.id)
+        })
+        binding.list.adapter = adapter
+        viewModel.data.observe(this) { posts ->
+            adapter.submitList(posts)
         }
     }
 }
