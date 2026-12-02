@@ -1,14 +1,19 @@
 package ru.netology.nmedia.activity
 
 import android.os.Bundle
+import android.view.View
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import ru.netology.nmedia.R
+import ru.netology.nmedia.adapter.OnInteractionListener
 import ru.netology.nmedia.adapter.PostsAdapter
 import ru.netology.nmedia.databinding.ActivityMainBinding
+import ru.netology.nmedia.dto.Post
+import ru.netology.nmedia.util.AndroidUtils
 import ru.netology.nmedia.viewmodel.PostViewModel
 import kotlin.getValue
 
@@ -27,14 +32,58 @@ class MainActivity : AppCompatActivity() {
         }
 
         val viewModel: PostViewModel by viewModels()
-        val adapter = PostsAdapter({
-            viewModel.likeById(it.id)
-        },{
-            viewModel.shareById(it.id)
+        val adapter = PostsAdapter(object : OnInteractionListener {
+            override fun like(post: Post) {
+                viewModel.likeById(post.id)
+            }
+
+            override fun edit(post: Post) {
+                viewModel.edit(post)
+            }
+
+            override fun share(post: Post) {
+                viewModel.shareById(post.id)
+            }
+
+            override fun remove(post: Post) {
+                viewModel.removeById(post.id)
+            }
         })
         binding.list.adapter = adapter
         viewModel.data.observe(this) { posts ->
-            adapter.submitList(posts)
+            val newPost = posts.size > adapter.currentList.size && adapter.currentList.isNotEmpty()
+            adapter.submitList(posts){
+                if (newPost) {
+                    binding.list.smoothScrollToPosition(0)
+                }
+            }
+        }
+        viewModel.edited.observe(this) { post ->
+            if (post.id != 0L){
+                binding.content.setText(post.content)
+                binding.textMessage.setText(post.content)
+                binding.editGroup.visibility = View.VISIBLE
+                AndroidUtils.showKeyboard(binding.content)
+            }
+        }
+        binding.save.setOnClickListener {
+            val text = binding.content.text.toString()
+            if (text.isBlank()){
+                Toast.makeText(this, R.string.error_empty_content, Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            binding.editGroup.visibility = View.GONE
+            viewModel.save(text)
+            AndroidUtils.hideKeyboard(it)
+            binding.content.setText("")
+            binding.content.clearFocus()
+        }
+        binding.close.setOnClickListener {
+            binding.editGroup.visibility = View.GONE
+            AndroidUtils.hideKeyboard(it)
+            viewModel.close()
+            binding.content.setText("")
+            binding.content.clearFocus()
         }
     }
 }
