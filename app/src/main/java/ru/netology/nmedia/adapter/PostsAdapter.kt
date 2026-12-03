@@ -42,12 +42,10 @@ class PostViewHolder(
             author.text = post.author
             published.text = post.published
             content.text = post.content
-            likeCount?.text = toKString(post.likes)
-            shareCount?.text = toKString(post.share)
-            viewCount?.text = toKString(post.view)
-            like.setImageResource(
-                if (post.likedByMe) R.drawable.ic_liked_24 else R.drawable.ic_like_24
-            )
+            like?.text = toKString(post.likes)
+            share?.text = toKString(post.share)
+            view?.text = toKString(post.view)
+            like.isChecked = post.likedByMe
             like.setOnClickListener{
                 onInteractionListener.like(post)
             }
