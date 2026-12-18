@@ -1,9 +1,11 @@
 package ru.netology.nmedia.activity
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.launch
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -32,17 +34,31 @@ class MainActivity : AppCompatActivity() {
         }
 
         val viewModel: PostViewModel by viewModels()
+
+        val postContract = registerForActivityResult(NewPostActivity.NewPostResultContract){ result ->
+            result ?: return@registerForActivityResult
+            viewModel.save(result)
+        }
+
         val adapter = PostsAdapter(object : OnInteractionListener {
             override fun like(post: Post) {
                 viewModel.likeById(post.id)
             }
 
             override fun edit(post: Post) {
-                viewModel.edit(post)
+                //viewModel.edit(post)
+                postContract.launch(post.content)
             }
 
             override fun share(post: Post) {
                 viewModel.shareById(post.id)
+                val intent = Intent().apply {
+                    action = Intent.ACTION_SEND
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, post.content)
+                }
+                val chooser = Intent.createChooser(intent, getString(R.string.chooser_share_post))
+                startActivity(chooser)
             }
 
             override fun remove(post: Post) {
@@ -58,7 +74,14 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-        viewModel.edited.observe(this) { post ->
+
+        binding.add.setOnClickListener {
+            postContract.launch("")
+        }
+
+
+
+        /*viewModel.edited.observe(this) { post ->
             if (post.id != 0L){
                 binding.content.setText(post.content)
                 binding.textMessage.setText(post.content)
@@ -84,6 +107,6 @@ class MainActivity : AppCompatActivity() {
             viewModel.close()
             binding.content.setText("")
             binding.content.clearFocus()
-        }
+        }*/
     }
 }

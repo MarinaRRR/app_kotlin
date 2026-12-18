@@ -1,6 +1,9 @@
 package ru.netology.nmedia.adapter
 
+import android.content.Intent
+import android.net.Uri
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.widget.PopupMenu
 import androidx.recyclerview.widget.DiffUtil
@@ -69,6 +72,16 @@ class PostViewHolder(
                         }
                     }
                 }.show()
+            }
+            post.video?.let { url ->
+                videoGroup.visibility = View.VISIBLE
+                videoContainer.setOnClickListener {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                    root.context.startActivity(intent)
+                }
+            } ?: run {
+                videoGroup.visibility = View.GONE
+                videoContainer.setOnClickListener(null)
             }
 
         }

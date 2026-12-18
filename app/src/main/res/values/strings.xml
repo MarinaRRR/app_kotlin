@@ -16,4 +16,7 @@
     <string name="Close">Close</string>
     <string name="edit_message">Edit post</string>
     <string name="netology">Netology</string>
+    <string name="chooser_share_post">Share post</string>
+    <string name="play_video">Play</string>
+    <string name="video_description">Video</string>
 </resources>
