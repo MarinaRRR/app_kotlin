@@ -1,13 +1,21 @@
 package ru.netology.nmedia.repository
 
+import android.content.Context
+import androidx.core.content.edit
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import ru.netology.nmedia.dto.Post
+import java.lang.reflect.Type
 
-class PostRepositoryInMemoryImpl : PostRepository {
+class PostRepositoryInMemoryImpl(
+    context: Context
+) : PostRepository {
 
-    private var nextId = 1L
-    private var posts = listOf(
+    private val prefs = context.getSharedPreferences("data", Context.MODE_PRIVATE)
+    private var nextId = getId()
+    /*private var posts = listOf(
         Post(
             id = nextId++,
             author = "Нетология. Университет интернет-профессий будущего",
@@ -99,7 +107,13 @@ class PostRepositoryInMemoryImpl : PostRepository {
             view = 20000,
             likedByMe = false
         )
-    )
+    )*/
+    private var posts: List<Post> = getPosts()
+        set(value) {
+            field = value
+            sync()
+        }
+
     private val data = MutableLiveData(posts)
 
     override fun getAll(): LiveData<List<Post>> = data
@@ -130,5 +144,26 @@ class PostRepositoryInMemoryImpl : PostRepository {
             posts.map { if (it.id != post.id) it else it.copy(content = post.content) }
         }
         data.value = posts
+    }
+
+    private fun getPosts(): List<Post> = prefs.getString(POSTS_KEY, null)?.let {
+        gson.fromJson(it, postsType)
+    } ?: emptyList()
+
+    private fun getId() = prefs.getLong(ID_KEY, 1L)
+
+    private fun sync() {
+        prefs.edit {
+            putString(POSTS_KEY, gson.toJson(posts))
+            putLong(ID_KEY, nextId)
+        }
+    }
+
+    private  companion object{
+        const val POSTS_KEY = "posts"
+        const val ID_KEY = "nextId"
+
+        val gson = Gson()
+        val postsType: Type = object : TypeToken<List<Post>>() {}.type
     }
 }
