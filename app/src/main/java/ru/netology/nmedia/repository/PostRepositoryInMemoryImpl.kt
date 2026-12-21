@@ -146,6 +146,10 @@ class PostRepositoryInMemoryImpl(
         data.value = posts
     }
 
+    override fun edit(post: Post) {
+        data.value = posts
+    }
+
     private fun getPosts(): List<Post> = prefs.getString(POSTS_KEY, null)?.let {
         gson.fromJson(it, postsType)
     } ?: emptyList()

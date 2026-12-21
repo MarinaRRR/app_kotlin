@@ -22,16 +22,20 @@ private val empty = Post(
 
 class PostViewModel(application: Application) : AndroidViewModel(application) {
 
+    //private val repository: PostRepository = PostRepositoryInMemoryImpl(application)
     private val repository: PostRepository = PostRepositoryFileImpl(application)
     val data = repository.getAll()
     val edited = MutableLiveData(empty)
 
-    fun save(text: String){
+    fun save(id: Long, text: String){
         edited.value?.let{
             val content = text.trim()
-            if(content != it.content){
-                repository.save(it.copy(content = content))
-            }
+            if((content != it.content))
+                if (id == -1L || id == 0L) {
+                    repository.save(it.copy(content = content)) // id = 0 → вставка
+                } else {
+                    repository.edit(Post(id = id, content = content)) // обновление
+                }
         }
         edited.value = empty
     }

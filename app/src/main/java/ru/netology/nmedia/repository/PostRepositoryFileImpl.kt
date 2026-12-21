@@ -1,6 +1,7 @@
 package ru.netology.nmedia.repository
 
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.google.gson.Gson
@@ -33,6 +34,7 @@ class PostRepositoryFileImpl(private val context: Context) : PostRepository {
     override fun getAll(): LiveData<List<Post>> = data
 
     override fun save(post: Post) {
+        //Log.d("SaveFlow", "save id=$post.id")
         if (post.id == 0L) {
             // TODO: remove hardcoded author & published
             posts = listOf(
@@ -48,7 +50,15 @@ class PostRepositoryFileImpl(private val context: Context) : PostRepository {
         }
 
         posts = posts.map {
-            if (it.id != post.id) it else it.copy(content = post.content)
+            if (it.id != post.id) it else it.copy(content = post.content, video = post.video)
+        }
+        data.value = posts
+    }
+
+    override fun edit(post: Post) {
+        Log.d("EditFlow", "editing id=$post.id")
+        posts = posts.map {
+            if (it.id != post.id) it else it.copy(content = post.content, video = post.video)
         }
         data.value = posts
     }
