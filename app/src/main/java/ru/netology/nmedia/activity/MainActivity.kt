@@ -2,6 +2,7 @@ package ru.netology.nmedia.activity
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -37,7 +38,7 @@ class MainActivity : AppCompatActivity() {
 
         val postContract = registerForActivityResult(NewPostActivity.NewPostResultContract){ result ->
             result ?: return@registerForActivityResult
-            viewModel.save(result)
+            viewModel.save(result.id, result.text)
         }
 
         val adapter = PostsAdapter(object : OnInteractionListener {
@@ -47,7 +48,7 @@ class MainActivity : AppCompatActivity() {
 
             override fun edit(post: Post) {
                 //viewModel.edit(post)
-                postContract.launch(post.content)
+                postContract.launch(post)
             }
 
             override fun share(post: Post) {
@@ -76,7 +77,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.add.setOnClickListener {
-            postContract.launch("")
+            postContract.launch(null)
         }
 
 
