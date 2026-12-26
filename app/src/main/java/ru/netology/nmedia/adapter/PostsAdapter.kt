@@ -19,6 +19,7 @@ interface OnInteractionListener {
     fun edit(post: Post)
     fun share(post: Post)
     fun remove(post: Post)
+    fun onOpen(post: Post)
 }
 
 class PostsAdapter(
@@ -82,6 +83,12 @@ class PostViewHolder(
             } ?: run {
                 videoGroup.visibility = View.GONE
                 videoContainer.setOnClickListener(null)
+            }
+            content.setOnClickListener {
+                onInteractionListener.onOpen(post)
+            }
+            avatar.setOnClickListener {
+                onInteractionListener.onOpen(post)
             }
 
         }

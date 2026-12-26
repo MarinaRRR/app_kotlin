@@ -1,6 +1,7 @@
 package ru.netology.nmedia.viewmodel
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -8,6 +9,7 @@ import ru.netology.nmedia.dto.Post
 import ru.netology.nmedia.repository.PostRepository
 import ru.netology.nmedia.repository.PostRepositoryFileImpl
 import ru.netology.nmedia.repository.PostRepositoryInMemoryImpl
+import kotlin.math.log
 
 private val empty = Post(
     id = 0,
@@ -27,7 +29,8 @@ class PostViewModel(application: Application) : AndroidViewModel(application) {
     val data = repository.getAll()
     val edited = MutableLiveData(empty)
 
-    fun save(id: Long, text: String){
+    fun save(id: Long = -1L, text: String){
+        Log.d("ViewModelFlow", "save id=$id")
         edited.value?.let{
             val content = text.trim()
             if((content != it.content))

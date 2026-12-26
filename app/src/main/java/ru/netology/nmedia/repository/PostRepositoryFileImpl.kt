@@ -34,7 +34,7 @@ class PostRepositoryFileImpl(private val context: Context) : PostRepository {
     override fun getAll(): LiveData<List<Post>> = data
 
     override fun save(post: Post) {
-        //Log.d("SaveFlow", "save id=$post.id")
+        Log.d("SaveFlow", "save id=$post.id")
         if (post.id == 0L) {
             // TODO: remove hardcoded author & published
             posts = listOf(
