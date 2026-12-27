@@ -12,6 +12,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import ru.netology.nmedia.R
 import ru.netology.nmedia.adapter.OnInteractionListener
+import ru.netology.nmedia.adapter.PostViewHolder
 import ru.netology.nmedia.adapter.PostsAdapter
 import ru.netology.nmedia.databinding.FragmentFeedBinding
 import ru.netology.nmedia.databinding.FragmentPostDetailsBinding
@@ -28,14 +29,54 @@ class PostDetailsFragment : Fragment() {
 
         val postId = requireArguments().getLong("postId", -1L)
 
+        val holder = PostViewHolder(
+            binding.cardPost, // <--- наша разметка, вставленная из card_post через include
+            object : OnInteractionListener {
+                override fun like(post: Post) {
+                    viewModel.likeById(post.id)
+                }
+
+                override fun edit(post: Post) {
+                    findNavController().navigate(
+                        R.id.action_postDetailsFragment_to_newPostFragment,
+                        Bundle().apply {
+                            putLong("postId", post.id)
+                        })
+                }
+
+                override fun share(post: Post) {
+                    viewModel.shareById(post.id)
+                    val intent = Intent().apply {
+                        action = Intent.ACTION_SEND
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, post.content)
+                    }
+                    val chooser =
+                        Intent.createChooser(intent, getString(R.string.chooser_share_post))
+                    startActivity(chooser)
+                }
+
+                override fun remove(post: Post) {
+                    viewModel.removeById(post.id)
+                }
+            }
+        )
+
         viewModel.data.observe(viewLifecycleOwner) { posts ->
             val post = posts.find { it.id == postId }
             if (post == null) {
                 findNavController().navigateUp()
                 return@observe
             }
+            holder.bind(post) // <----
+        }
 
-
+        /*viewModel.data.observe(viewLifecycleOwner) { posts ->
+            val post = posts.find { it.id == postId }
+            if (post == null) {
+                findNavController().navigateUp()
+                return@observe
+            }
 
             binding.apply {
                 avatar.setImageResource(R.drawable.ic_netology_48dp)
@@ -91,20 +132,8 @@ class PostDetailsFragment : Fragment() {
                     videoContainer.setOnClickListener(null)
                 }
             }
-        }
+        }*/
 
         return binding.root
-    }
-    fun toKString(value: Int): String {
-        val k = value / 1000.0
-        if (k in 1.0..<10.0) {
-            var s = (floor(k * 10) / 10).toString()
-            s = s.dropLastWhile { it == '0' }.dropLastWhile { it == '.' }
-            return "${s}K"
-        }  else if(k >= 10) {
-            return "${(value / 1000)}K"
-        } else {
-            return value.toString()
-        }
     }
 }

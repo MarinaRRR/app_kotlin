@@ -19,7 +19,7 @@ interface OnInteractionListener {
     fun edit(post: Post)
     fun share(post: Post)
     fun remove(post: Post)
-    fun onOpen(post: Post)
+    fun onOpen(post: Post) {}
 }
 
 class PostsAdapter(
